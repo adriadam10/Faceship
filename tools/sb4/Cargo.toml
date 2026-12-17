@@ -20,17 +20,22 @@ zip = { version = "9.9", default-features = false, features = ["deflate-flate2"]
 # The setup program's window (`src/gui.rs`), drawn with Vulkan (Metal on macOS), and the star
 # it shows (`setup-icon.png`).
 eframe = { version = "0.29.1", default-features = false, features = ["wgpu", "default_fonts", "x11", "wayland"], optional = true }
-png = { version = "0.17", optional = true }
+# The setup program's star, and `sb4 watch`'s look at the game's pictures.
+png = "0.17"
 
 [features]
 # The setup program's window: the release's setup programs are built with it. Without it, `sb4`
 # is the checkout's command-line tool, and a setup program asks its questions in a terminal.
-gui = ["dep:eframe", "dep:png", "dep:rfd", "dep:winit"]
+gui = ["dep:eframe", "dep:rfd", "dep:winit"]
 
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 # The system's own file pickers, in the setup program's window. Linux uses the desktop's zenity
 # or kdialog instead.
 rfd = { version = "0.15.4", default-features = false, optional = true }
+
+[target.'cfg(unix)'.dependencies]
+# `sb4 watch` writes to the game's control pipe without waiting for a reader.
+libc = "0.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # Wayland's library loaded as the window opens, not linked: the setup program starts on a desktop

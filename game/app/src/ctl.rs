@@ -76,7 +76,8 @@ fn run(line: &str, shown: &Arc<AtomicU64>) {
     let now = shown.load(Ordering::Relaxed);
     match parse(line) {
         Err(e) => eprintln!("ctl: {e}"),
-        Ok(Command::Frame) => eprintln!("ctl: frame {now}"),
+        // (Paused: the settings menu is open, or the window is in the background with "pause".)
+        Ok(Command::Frame) => eprintln!("ctl: frame {now}{}", if sb4_hw::is_held() { " (paused)" } else { "" }),
         Ok(Command::Shot(path)) => {
             sb4_render::shoot(path.clone());
             eprintln!("ctl: shot {} asked for at frame {now}", path.display());
@@ -139,7 +140,17 @@ pub fn start(path: PathBuf, shown: Arc<AtomicU64>) {
             }
         }
     }
-    eprintln!("ctl: reading commands from {}", path.display());
+    // Linux with Yama's `ptrace_scope` 1 lets only a process's parents look into it: a watcher
+    // that runs the game through another program (gamescope) names itself in `SB4_PTRACER` so
+    // that the debugger it starts may read the game's stacks.
+    #[cfg(target_os = "linux")]
+    if let Some(pid) = std::env::var("SB4_PTRACER").ok().and_then(|p| p.parse::<libc::c_ulong>().ok()) {
+        if unsafe { libc::prctl(libc::PR_SET_PTRACER, pid, 0, 0, 0) } != 0 {
+            eprintln!("ctl: process {pid} could not be let in to read the stacks: {}", std::io::Error::last_os_error());
+        }
+    }
+    // The process is said so that a watcher finds the game behind a program that runs it.
+    eprintln!("ctl: reading commands from {} (process {})", path.display(), std::process::id());
     let spawned = std::thread::Builder::new().name("ctl".into()).spawn(move || {
         loop {
             #[cfg(unix)]

@@ -3071,6 +3071,7 @@ name = "sb4"
 version = "1.0.0"
 dependencies = [
  "eframe",
+ "libc",
  "miniz_oxide 0.8.9",
  "png 0.17.16",
  "rfd",
