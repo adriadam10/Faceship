@@ -18,6 +18,7 @@ mod nand;
 pub mod report;
 pub mod saves;
 pub mod sched;
+pub mod stage;
 mod timers;
 
 pub use bus::AudioSink;

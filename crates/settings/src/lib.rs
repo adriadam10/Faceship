@@ -19,7 +19,7 @@ pub use bindings::{
     PadKind, ParseBindError, Slot, VrInput, VrPad, Way, swap_face_buttons,
 };
 
-pub use play::{Bound, FAST_FORWARD_SPEEDS, FROM_LAUNCHER, InBackground, Language, PlaySettings, RESTART_EXIT_CODE, TextSpeed, restart_event_name};
+pub use play::{Bound, FAST_FORWARD_SPEEDS, FROM_LAUNCHER, InBackground, Language, PlaySettings, RESTART_EXIT_CODE, TextSpeed, discord_application, restart_event_name};
 
 use serde::{Deserialize, Serialize};
 use std::fmt;

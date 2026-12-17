@@ -6,6 +6,7 @@ extern crate sb4_runtime;
 
 mod hooks;
 mod messages;
+mod presence;
 mod remote;
 mod removed;
 mod text;
@@ -996,6 +997,9 @@ impl sb4_render::MenuHost for MenuHost {
         if after.play.text_speed != before.play.text_speed {
             text::set_speed(after.play.text_speed);
         }
+        if after.play.discord != before.play.discord {
+            presence::set(after.play.discord);
+        }
         // The game's own mix of its music and its effects.
         let mix = |s: &sb4_settings::Settings| (s.audio.music_volume, s.audio.effects_volume);
         if mix(after) != mix(before) {
@@ -1473,6 +1477,8 @@ fn main() -> ExitCode {
     }
     let nand = find_nand(options.nand.clone());
     eprintln!("game files from {}, saves in {}", disc.display(), nand.display());
+    presence::files_at(&disc);
+    presence::set(settings.play.discord);
     let dol_path = disc.join("sys").join("main.dol");
     let dol = match std::fs::read(&dol_path).map_err(|e| e.to_string()).and_then(|b| Dol::parse(b).map_err(|e| e.to_string())) {
         Ok(d) => d,

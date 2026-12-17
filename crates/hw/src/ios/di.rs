@@ -66,6 +66,8 @@ pub struct DiscDrive {
     title: Arc<Title>,
     /// Error code of the last refused command, reported once by "request error".
     last_error: u32,
+    /// The extent read last, so that [`crate::stage`] looks at each file once a read of it.
+    last_read: Option<usize>,
 }
 
 fn be32(b: &[u8], off: usize) -> u32 {
@@ -125,6 +127,7 @@ impl DiscDrive {
             region: std::fs::read(disc.join("disc").join("region.bin")).unwrap_or_default(),
             title,
             last_error: 0,
+            last_read: None,
         })
     }
 
@@ -164,6 +167,10 @@ impl DiscDrive {
                         continue;
                     }
                 }
+            }
+            if self.last_read != Some(index) {
+                self.last_read = Some(index);
+                crate::stage::read(&self.extents[index].path);
             }
             log_at!(2, "[disc]   {:#x} bytes of {}", to - from, self.extents[index].path.display());
             let file = self.open.get_mut(&index).unwrap();

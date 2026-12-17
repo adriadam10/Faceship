@@ -60,6 +60,16 @@ impl Pages<'_> {
         self.fast_forward_input(ui, cx, rows, host, CaptureKind::Gamepad);
         rows.note(ui, cx, "Held, the game runs that much faster: through cutscenes, text and anything else.", color::FAINT);
         rows.note(ui, cx, "In a headset, hold the left controller's stick down.", color::FAINT);
+
+        rows.space(8.0);
+        rows.heading(ui, cx, "Discord");
+        page::switch_row(ui, cx, rows, "Show on Discord", "discord", &mut self.settings.play.discord);
+        let note = if sb4_settings::discord_application().is_some() {
+            "Your Discord profile shows the game and the galaxy you are in, to your Discord friends. Only the Discord app on this computer is told."
+        } else {
+            "This build has no Discord application to show the game as, so Discord is not told."
+        };
+        rows.note(ui, cx, note, color::FAINT);
     }
 
     /// A row with the fast-forward input of one device: a click (or Select) asks for another,

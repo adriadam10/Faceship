@@ -139,12 +139,32 @@ pub struct PlaySettings {
     pub fast_forward_speed: u32,
     /// How fast the game's text appears.
     pub text_speed: TextSpeed,
+    /// Whether the player's Discord profile shows the game and the galaxy Mario is in. Off: the
+    /// player's Discord friends see it.
+    pub discord: bool,
 }
 
 impl Default for PlaySettings {
     fn default() -> Self {
-        PlaySettings { in_background: InBackground::default(), language: Language::default(), fast_forward_speed: 4, text_speed: TextSpeed::default() }
+        PlaySettings {
+            in_background: InBackground::default(),
+            language: Language::default(),
+            fast_forward_speed: 4,
+            text_speed: TextSpeed::default(),
+            discord: false,
+        }
     }
+}
+
+/// The project's Discord application, whose name and `icon` picture Discord shows beside the
+/// game. None yet: the maintainers make one (discord.com/developers) and put its id here.
+const DISCORD_APPLICATION: &str = "";
+
+/// The Discord application the game shows itself as: `SB4_DISCORD_APP`, else the project's;
+/// `None` while there is none.
+pub fn discord_application() -> Option<String> {
+    let id = std::env::var("SB4_DISCORD_APP").ok().map(|id| id.trim().to_string()).filter(|id| !id.is_empty());
+    id.or_else(|| (!DISCORD_APPLICATION.is_empty()).then(|| DISCORD_APPLICATION.to_string()))
 }
 
 impl PlaySettings {

@@ -61,7 +61,7 @@ fn table(game: &GameDir, (archive, file): (&str, &str)) -> Option<Table> {
 }
 
 /// The galaxies' names in the first language that has them.
-fn galaxy_names(game: &GameDir) -> HashMap<String, String> {
+pub fn galaxy_names(game: &GameDir) -> HashMap<String, String> {
     for lang in languages(game) {
         let Some(archive) = open_archive(game, &format!("LocalizeData/{lang}/{MESSAGES}")) else {
             continue;

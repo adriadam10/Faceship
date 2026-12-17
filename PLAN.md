@@ -2670,8 +2670,9 @@ it again.
   its window is not the one in use), `language` (`english`, `french`, `spanish`: the
   languages the USA disc has, see *Language*), `fast_forward_speed` (2, 3, 4 or 8, see
   *Fast-forward*; its two inputs are `[input] fast_forward_key` and `fast_forward_button`) and
-  `text_speed` (`normal`, `fast`, `faster`, `instant`, see *Text speed*). On
-  the Game page of the settings screen, in the launcher and in the game.
+  `text_speed` (`normal`, `fast`, `faster`, `instant`, see *Text speed*) and `discord` (`true`
+  or `false`, see *Discord*). On the Game page of the settings screen, in the launcher and in
+  the game.
 
 **Disc images and the game folder.** The game plays from an extracted folder and never from
 the image itself. `sb4 extract`, and the launcher's Extract Disc (Game Files; and at start-up,
@@ -4231,6 +4232,31 @@ does (`game/app/src/text.rs`, hook `text_appear` at 80466870):
   at: every other kind of text box in the game (signboards, the
   letters, the bank Toad), which either use the same routine and follow the setting, or do not appear
   letter by letter.
+
+## Discord
+
+Game page, `play.discord`, off by default (the player's Discord friends see it), on and off
+while the game runs: the player's Discord profile shows the game, the time played and where
+Mario is ("Sky Station Galaxy", "Starship Mario", "World 1"; the file select before a file is
+chosen). It is `game/app/src/presence.rs`, after mkw-recomp's `runtime/core/presence/presence.c`
+(MIT).
+
+- **Only the Discord app on the same computer is told**, through the local pipe it listens on
+  (Windows `\\.\pipe\discord-ipc-N`; elsewhere the Unix socket `discord-ipc-N` in
+  `XDG_RUNTIME_DIR`, `TMPDIR`, `TMP`, `TEMP` or `/tmp`, or in the Flatpak's and the Snap's
+  folders under them). The frames are Discord's own RPC protocol (an op and a length, then
+  JSON: handshake, `SET_ACTIVITY`, ping and pong), written here with no SDK or library. Without
+  Discord it tries again every 15 s; the game never waits for it.
+- **Where Mario is** comes from the disc: `sb4_hw::stage` notes the last stage whose
+  `StageData/<Stage>/<Stage>Map.arc` the drive read. Not the scenario archive: the game reads
+  every galaxy's `<Galaxy>Scenario.arc` at start, while a stage's map is read only as that
+  stage loads (measured: from the title to the file select, the only map read is
+  `FileSelectMap.arc`). A galaxy's name is the game's own, from `GalaxyName.msbt` in the
+  English texts; the Starship and the world maps are named here.
+- **The Discord application.** Discord shows an application's name and its `icon` picture,
+  so it needs the id of an application made at discord.com/developers. The project has none
+  yet: `DISCORD_APPLICATION` in `crates/settings/src/play.rs` is empty, the setting says so, and
+  nothing connects. `SB4_DISCORD_APP=<id>` uses another application (a test one).
 
 ## Cutscene skip: looked for, not built
 

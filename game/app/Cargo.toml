@@ -18,3 +18,7 @@ sb4-audio = { path = "../../crates/audio" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+# Discord's presence (`src/presence.rs`): how much has come down its pipe, without waiting.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Pipes"] }
